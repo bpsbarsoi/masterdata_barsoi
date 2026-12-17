@@ -1,189 +1,172 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel - Block Development Office, Barsoi</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { margin: 0; padding: 15px; background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); color: #2c3e50; min-height: 100vh; }
-        .container { max-width: 100%; margin: auto; background: #ffffff; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.12); overflow: hidden; }
-        
-        .header-banner {
-            background: linear-gradient(90deg, #1e3c72 0%, #2a5298 50%, #00b4db 100%);
-            color: #ffffff; padding: 22px 20px; text-align: center; border-bottom: 4px solid #ff9800; position: relative;
-        }
-        .header-banner h1 { margin: 0; font-size: 24px; font-weight: 700; }
-        .header-banner p { margin: 5px 0 0; font-size: 14px; color: #e0f7fa; }
-
-        .btn-logout-top {
-            position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
-            background: #dc3545; color: #fff; border: 2px solid #fff; padding: 8px 18px;
-            border-radius: 25px; font-size: 13px; font-weight: 600; cursor: pointer;
-        }
-        @media (max-width: 650px) {
-            .btn-logout-top { position: static; transform: none; margin-top: 12px; display: inline-block; }
-        }
-
-        .content-body { padding: 20px; }
-        .filter-bar { 
-            display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 18px; 
-            background: linear-gradient(to right, #f8f9fa, #eef2f7); 
-            padding: 16px; border-radius: 10px; border: 1px solid #d1d9e6; align-items: flex-end; 
-        }
-        .filter-group { flex: 1; min-width: 220px; }
-        .filter-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px; color: #1e3c72; }
-        select, input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; }
-        
-        .btn-reset { padding: 10px 22px; background: linear-gradient(45deg, #ff416c, #ff4b2b); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
-
-        .status-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
-        .badge-count { background: #e3f2fd; color: #1565c0; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #90caf9; }
-        .badge-male { background: #e8f5e9; color: #2e7d32; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #a5d6a7; }
-        .badge-female { background: #fce4ec; color: #c2185b; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #f48fb1; }
-        #loader { text-align: center; padding: 40px; font-size: 16px; color: #1e3c72; font-weight: 600; }
-
-        .table-wrapper { overflow-x: auto; max-height: 68vh; border: 1px solid #cbd5e1; border-radius: 8px; }
-        table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; white-space: nowrap; }
-        thead { position: sticky; top: 0; z-index: 2; }
-        thead th { background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%); color: #ffffff; padding: 12px 14px; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.15); }
-        td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; color: #334155; }
-        tbody tr:nth-child(even) { background-color: #f8fafc; }
-        tbody tr:hover { background-color: #e0f2fe; }
-
-        /* Action Buttons */
-        .btn-edit { background: #0284c7; color: #fff; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; margin-right: 5px; }
-        .btn-edit:hover { background: #0369a1; }
-        .btn-delete { background: #dc2626; color: #fff; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; }
-        .btn-delete:hover { background: #b91c1c; }
-
-        /* Exact Footer */
-        .custom-footer { background-color: #161b7f; color: #ffffff; text-align: center; padding: 22px 15px; line-height: 1.6; }
-        .custom-footer .footer-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
-        .custom-footer .highlight-name { color: #ffc107; font-weight: 700; }
-        .custom-footer .footer-details { font-size: 13.5px; color: #e8eaf6; max-width: 850px; margin: 0 auto; }
-
-        /* Edit Modal */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 999; justify-content: center; align-items: center; }
-        .edit-box { background: #fff; padding: 22px; border-radius: 12px; width: 95%; max-width: 750px; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        .edit-box h2 { margin-top: 0; color: #1e3c72; font-size: 19px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
-        .edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-        .edit-field label { display: block; font-size: 12px; font-weight: 600; color: #1e3c72; margin-bottom: 4px; }
-        .edit-actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px; }
-        .btn-save { background: #16a34a; color: #fff; border: none; padding: 10px 22px; border-radius: 6px; font-weight: 600; cursor: pointer; }
-        .btn-cancel { background: #64748b; color: #fff; border: none; padding: 10px 22px; border-radius: 6px; font-weight: 600; cursor: pointer; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Block Development Office, Barsoi</title>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    body { margin: 0; padding: 15px; background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); color: #2c3e50; min-height: 100vh; }
+    .container { max-width: 100%; margin: auto; background: #ffffff; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.12); overflow: hidden; }
+    .header-banner { background: linear-gradient(90deg, #1e3c72 0%, #2a5298 50%, #00b4db 100%); color: #ffffff; padding: 22px 20px; text-align: center; border-bottom: 4px solid #ff9800; position: relative; }
+    .header-banner h1 { margin: 0; font-size: 24px; font-weight: 700; }
+    .header-banner p { margin: 5px 0 0; font-size: 14px; color: #e0f7fa; }
+    .btn-logout-top { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: #dc3545; color: #fff; border: 2px solid #fff; padding: 8px 18px; border-radius: 25px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    @media (max-width: 650px) { .btn-logout-top { position: static; transform: none; margin-top: 12px; display: inline-block; } }
+    .content-body { padding: 20px; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 18px; background: linear-gradient(to right, #f8f9fa, #eef2f7); padding: 16px; border-radius: 10px; border: 1px solid #d1d9e6; align-items: flex-end; }
+    .filter-group { flex: 1; min-width: 210px; }
+    .filter-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px; color: #1e3c72; }
+    select, input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; }
+    .add-teacher-bar { margin-bottom: 12px; }
+    .btn-add-teacher { padding: 10px 18px; background: linear-gradient(45deg, #15803d, #16a34a); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; box-shadow: 0 3px 8px rgba(22, 163, 74, 0.28); }
+    .btn-add-teacher:hover { background: linear-gradient(45deg, #166534, #15803d); }
+    .btn-reset { padding: 10px 18px; background: linear-gradient(45deg, #ff416c, #ff4b2b); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .badge-count { background: #e3f2fd; color: #1565c0; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #90caf9; }
+    .badge-male { background: #e8f5e9; color: #2e7d32; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #a5d6a7; }
+    .badge-female { background: #fce4ec; color: #c2185b; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #f48fb1; }
+    #loader { text-align: center; padding: 40px; font-size: 16px; color: #1e3c72; font-weight: 600; }
+    .table-wrapper { overflow-x: auto; max-height: 68vh; border: 1px solid #cbd5e1; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; white-space: nowrap; }
+    thead { position: sticky; top: 0; z-index: 2; }
+    thead th { background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%); color: #ffffff; padding: 12px 14px; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.15); }
+    td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; color: #334155; }
+    tbody tr:nth-child(even) { background-color: #f8fafc; }
+    tbody tr:hover { background-color: #e0f2fe; }
+    .btn-edit { background: #0284c7; color: #fff; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; margin-right: 5px; }
+    .btn-edit:hover { background: #0369a1; }
+    .btn-delete { background: #dc2626; color: #fff; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; }
+    .btn-delete:hover { background: #b91c1c; }
+    .custom-footer { background-color: #161b7f; color: #ffffff; text-align: center; padding: 22px 15px; line-height: 1.6; }
+    .custom-footer .footer-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .custom-footer .highlight-name { color: #ffc107; font-weight: 700; }
+    .custom-footer .footer-details { font-size: 13.5px; color: #e8eaf6; max-width: 850px; margin: 0 auto; }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 999; justify-content: center; align-items: center; }
+    .edit-box { background: #fff; padding: 22px; border-radius: 12px; width: 95%; max-width: 750px; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    .edit-box h2 { margin-top: 0; margin-bottom: 10px; color: #1e3c72; font-size: 19px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+    .capital-note { background: #fef3c7; color: #92400e; border-left: 4px solid #f59e0b; padding: 9px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; margin-bottom: 14px; }
+    .edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .edit-field label { display: block; font-size: 12px; font-weight: 600; color: #1e3c72; margin-bottom: 4px; }
+    .edit-actions { margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-save { background: #16a34a; color: #fff; border: none; padding: 10px 22px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-cancel { background: #64748b; color: #fff; border: none; padding: 10px 22px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+  </style>
 </head>
 <body>
-
-<div class="container">
+  <div class="container">
     <div class="header-banner">
-        <h1>Block Development Office, Barsoi (Admin Panel)</h1>
-        <p>Edit & Manage Teacher Records</p>
-        <button class="btn-logout-top" onclick="logoutAdmin()">Log Out</button>
+      <h1>Block Development Office, Barsoi (Admin Panel)</h1>
+      <p>Add, Edit & Manage Teacher Records</p>
+      <button class="btn-logout-top" onclick="logoutAdmin()">Log Out</button>
     </div>
 
     <div class="content-body">
-        <div class="filter-bar">
-            <div class="filter-group">
-                <label for="panchayatFilter">1. Filter by Panchayat:</label>
-                <select id="panchayatFilter"><option value="">-- All Panchayats --</option></select>
-            </div>
-            <div class="filter-group">
-                <label for="schoolFilter">2. Filter by School:</label>
-                <select id="schoolFilter"><option value="">-- All Schools --</option></select>
-            </div>
-            <div class="filter-group">
-                <label for="searchBox">Quick Search:</label>
-                <input type="text" id="searchBox" placeholder="Type here to search...">
-            </div>
-            <div><button class="btn-reset" onclick="resetFilters()">Reset Filters</button></div>
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label for="panchayatFilter">1. Filter by Panchayat:</label>
+          <select id="panchayatFilter"><option value="">-- All Panchayats --</option></select>
         </div>
-
-        <div class="status-bar">
-            <span class="badge-count" id="recordCount">Showing Records: 0</span>
-            <span class="badge-male" id="maleCount">Total Male Teacher: 0</span>
-            <span class="badge-female" id="femaleCount">Total Female Teacher: 0</span>
+        <div class="filter-group">
+          <label for="schoolFilter">2. Filter by School:</label>
+          <select id="schoolFilter"><option value="">-- All Schools --</option></select>
         </div>
-
-        <div id="loader">Loading data from Teachers' Directory, please wait...</div>
-
-        <div class="table-wrapper" id="tableContainer" style="display:none;">
-            <table id="dataTable">
-                <thead id="tableHead"></thead>
-                <tbody id="tableBody"></tbody>
-            </table>
+        <div class="filter-group">
+          <label for="searchBox">Quick Search:</label>
+          <input type="text" id="searchBox" placeholder="Type here to search...">
         </div>
+        <div>
+          <button class="btn-reset" onclick="resetFilters()">Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span class="badge-count" id="recordCount">Showing Records: 0</span>
+        <span class="badge-male" id="maleCount">Total Male Teacher: 0</span>
+        <span class="badge-female" id="femaleCount">Total Female Teacher: 0</span>
+      </div>
+
+      <div class="add-teacher-bar">
+        <button class="btn-add-teacher" onclick="openAddModal()">+ Add Teacher</button>
+      </div>
+
+      <div id="loader">Loading data from Teachers' Directory, please wait...</div>
+
+      <div class="table-wrapper" id="tableContainer" style="display:none;">
+        <table id="dataTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
     </div>
 
-    <!-- Exact Footer -->
     <footer class="custom-footer">
-        <div class="footer-title">
-            Created &amp; Developed by <span class="highlight-name">Riyaz Ahmad</span> (PGT Zoology)
-        </div>
-        <div class="footer-details">
-            MSc.(Purnea), BEd.(CTE, Asansol), IGC (WEI, Kolkata), UCC (Jamia Millia Islamia, New Delhi), Aviation (Frankfinn Institute, Kolkata), ADCA (Allahabad), Web Design/Java/HTML/CSS (New Delhi)
-        </div>
+      <div class="footer-title">
+        Created &amp; Designed by <span class="highlight-name">Riyaz Ahmad</span> (PGT Zoology)
+      </div>
+      <div class="footer-details">
+        MSc.(Purnea), BEd.(CTE, Asansol), IGC (WEI, Kolkata), UCC (Jamia Millia Islamia, New Delhi), Aviation (Frankfinn Institute, Kolkata), ADCA (Allahabad), Web Design/Java/HTML/CSS (New Delhi)
+      </div>
     </footer>
-</div>
+  </div>
 
-<!-- Edit Modal -->
-<div class="modal-overlay" id="editModal">
+  <!-- Add / Edit Modal -->
+  <div class="modal-overlay" id="editModal">
     <div class="edit-box">
-        <h2>Edit Teacher Record</h2>
-        <div class="edit-grid" id="editFormGrid"></div>
-        <div class="edit-actions">
-            <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
-            <button class="btn-save" id="saveBtn" onclick="saveEditedRow()">Save Changes</button>
-        </div>
+      <h2 id="modalTitle">Edit Teacher Record</h2>
+      <div class="capital-note">Note: Please enter all details in CAPITAL LETTERS only.</div>
+      <div class="edit-grid" id="editFormGrid"></div>
+      <div class="edit-actions">
+        <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+        <button class="btn-save" id="saveBtn" onclick="saveFormData()">Save Changes</button>
+      </div>
     </div>
-</div>
+  </div>
 
-<script>
-    // Login Check: Bina login kiye page nahi khulega
+  <script>
     if (sessionStorage.getItem("barsoiAdminAuth") !== "true") {
-        window.location.href = "index.html";
+      window.location.href = "index.html";
     }
 
     function logoutAdmin() {
-        Swal.fire({
-            title: 'Log Out?',
-            text: 'Are you sure you want to log out of the Admin Panel?',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#dc3545',
-            cancelButtonColor: '#64748b',
-            confirmButtonText: 'Yes, Log Out'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                sessionStorage.removeItem("barsoiAdminAuth");
-                window.location.href = "index.html";
-            }
-        });
+      Swal.fire({
+        title: 'Log Out?',
+        text: 'Are you sure you want to log out of the Admin Panel?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Yes, Log Out'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          sessionStorage.removeItem("barsoiAdminAuth");
+          window.location.href = "index.html";
+        }
+      });
     }
 
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ25GxXC8erZLIZPmGdezXclbwMb2PhwgJ_ZNtCBjNtBgtcnJQwiu96aAWd-BlSa4yt2YR5OUoMKZFY/pub?gid=1429431540&single=true&output=csv";
-    
-    // STEP 1 ME DEPLOY KIYA GAYA APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxczEcRQ4-n7GJuGLIIERX-11mJCidD3HI6GXcFTSNo00NYGH0OFmrzQO1HjRPdVHD4/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzsjNtZVhx2ZXZ9aO6-7gBmHGbs4EYyatcsiIkDyOy-Ij5486KORhoBI4KRld-ri3Q58g/exec";
+    const LOCAL_CACHE_KEY = "barsoi_portal_rows_cache_v1";
 
     const CUSTOM_HEADERS = [
-        "Sl.No", "Panchayat", "Employee Name", "Type of Teacher", "Name of School",
-        "Bank Name", "IFSC Code", "Account No", "Gender", "Date of Birth",
-        "Aadhaar No", "Mobile No", "Whatsapp No", "Email id", "Bank Name",
-        "IFSC Code", "Account No", "Remarks"
+      "Sl.No", "Panchayat", "Employee Name", "Type of Teacher", "Name of School",
+      "Bank Name", "IFSC Code", "Account No", "Gender", "Date of Birth",
+      "Aadhaar No", "Mobile No", "Whatsapp No", "Email id", "Appointed Class",
+      "Joining Date", "Others", "Remarks"
     ];
 
+    // Columns that should use a Date Picker in Add/Edit Modal: Date of Birth (9), Joining Date (15)
+    const DATE_COL_INDICES = new Set([9, 15]);
+
     let allData = [];
-    let currentEditingRow = null;
+    let modalMode = "edit"; // "edit" or "add"
+    let currentEditingItem = null;
 
     const PANCHAYAT_COL_INDEX = 1;
     const SCHOOL_COL_INDEX = 4;
     const GENDER_COL_INDEX = 8;
-    const MAX_COL_INDEX = 18;
 
     const panchayatSelect = document.getElementById('panchayatFilter');
     const schoolSelect = document.getElementById('schoolFilter');
@@ -191,329 +174,410 @@
     const tableHead = document.getElementById('tableHead');
     const tableBody = document.getElementById('tableBody');
 
+    // Convert Sheet date string (DD-MM-YYYY, DD/MM/YYYY, DDMMYYYY, or YYYY-MM-DD) -> YYYY-MM-DD for <input type="date">
+    function toInputDateValue(str) {
+      const s = String(str || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; // already YYYY-MM-DD
+      const mSep = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (mSep) {
+        const dd = mSep[1].padStart(2, '0');
+        const mm = mSep[2].padStart(2, '0');
+        const yyyy = mSep[3];
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      const mPlain = s.match(/^(\d{2})(\d{2})(\d{4})$/);
+      if (mPlain) {
+        return `${mPlain[3]}-${mPlain[2]}-${mPlain[1]}`;
+      }
+      return '';
+    }
+
+    // Convert <input type="date"> value (YYYY-MM-DD) -> DD-MM-YYYY for Google Sheet
+    function fromInputDateValue(isoStr) {
+      const s = String(isoStr || '').trim();
+      if (!s) return '';
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return s;
+    }
+
+    function processRows(rawRows) {
+      return rawRows
+        .filter(item => {
+          const row = item.data || [];
+          const col0 = (row[0] || '').trim().toLowerCase();
+          const col1 = (row[1] || '').trim().toLowerCase();
+          return col0 !== '' && !col0.includes('block development') && col0 !== 'sl.no' && col0 !== 'sl no' && col1 !== 'panchayat';
+        })
+        .sort((a, b) => (a.data[PANCHAYAT_COL_INDEX] || '').trim().localeCompare((b.data[PANCHAYAT_COL_INDEX] || '').trim(), undefined, { sensitivity: 'base' }));
+    }
+
+    function applyDataset(rawRows) {
+      allData = processRows(rawRows);
+      populatePanchayats();
+      populateSchools(allData);
+      applyAllFilters();
+      document.getElementById('loader').style.display = 'none';
+      document.getElementById('tableContainer').style.display = 'block';
+    }
+
+    function syncLocalCache() {
+      try {
+        const serialized = allData.map(item => ({ data: item.data, bg: item.bg || [] }));
+        sessionStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(serialized));
+      } catch (e) {}
+    }
+
     window.onload = function() {
-        renderTableHeader();
-        loadSheetData();
+      renderTableHeader();
+      loadSheetData();
     };
 
     function loadSheetData() {
-        Papa.parse(CSV_URL + "&t=" + new Date().getTime(), {
-            download: true,
-            skipEmptyLines: true,
-            complete: function(results) {
-                const rows = results.data;
-                if (rows.length > 0) {
-                    allData = rows
-                        .map(row => row.slice(0, MAX_COL_INDEX))
-                        .filter(row => {
-                            const col0 = (row[0] || '').trim().toLowerCase();
-                            const col1 = (row[1] || '').trim().toLowerCase();
-                            return col0 !== '' && !col0.includes('block development') && col0 !== 'sl.no' && col0 !== 'sl no' && col1 !== 'panchayat';
-                        })
-                        .sort((a, b) => (a[PANCHAYAT_COL_INDEX] || '').trim().localeCompare((b[PANCHAYAT_COL_INDEX] || '').trim(), undefined, { sensitivity: 'base' }));
-                    
-                    populatePanchayats();
-                    populateSchools(allData);
-                    applyAllFilters();
+      try {
+        const cached = sessionStorage.getItem(LOCAL_CACHE_KEY);
+        if (cached) {
+          const parsedRows = JSON.parse(cached);
+          if (Array.isArray(parsedRows) && parsedRows.length > 0) {
+            applyDataset(parsedRows);
+          }
+        }
+      } catch (e) {}
 
-                    document.getElementById('loader').style.display = 'none';
-                    document.getElementById('tableContainer').style.display = 'block';
-                }
-            }
+      fetch(APPS_SCRIPT_URL)
+        .then(res => res.json())
+        .then(result => {
+          if (result.status === "success" && Array.isArray(result.rows)) {
+            try {
+              sessionStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(result.rows));
+            } catch (e) {}
+            applyDataset(result.rows);
+          }
+        })
+        .catch(() => {
+          if (allData.length === 0) {
+            document.getElementById('loader').innerText = "Error loading data. Please check Apps Script deployment.";
+            document.getElementById('loader').style.color = "#dc2626";
+          }
         });
     }
 
     function renderTableHeader() {
-        let tr = document.createElement('tr');
-        let actionTh = document.createElement('th');
-        actionTh.textContent = "Action";
-        tr.appendChild(actionTh);
-
-        CUSTOM_HEADERS.forEach(headerText => {
-            let th = document.createElement('th');
-            th.textContent = headerText;
-            tr.appendChild(th);
-        });
-        tableHead.appendChild(tr);
+      const tr = document.createElement('tr');
+      const actionTh = document.createElement('th');
+      actionTh.textContent = "Action";
+      tr.appendChild(actionTh);
+      CUSTOM_HEADERS.forEach(headerText => {
+        const th = document.createElement('th');
+        th.textContent = headerText;
+        tr.appendChild(th);
+      });
+      tableHead.appendChild(tr);
     }
 
     function populatePanchayats() {
-        const currentVal = panchayatSelect.value;
-        panchayatSelect.innerHTML = '<option value="">-- All Panchayats --</option>';
-        const panchayats = [...new Set(allData.map(row => (row[PANCHAYAT_COL_INDEX] || '').trim()).filter(Boolean))]
-            .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-        panchayats.forEach(p => {
-            let opt = document.createElement('option');
-            opt.value = p; opt.textContent = p;
-            panchayatSelect.appendChild(opt);
-        });
-        panchayatSelect.value = currentVal;
+      const currentVal = panchayatSelect.value;
+      panchayatSelect.innerHTML = '<option value="">-- All Panchayats --</option>';
+      const panchayats = [...new Set(allData.map(item => (item.data[PANCHAYAT_COL_INDEX] || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      panchayats.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        panchayatSelect.appendChild(opt);
+      });
+      if (panchayats.includes(currentVal)) panchayatSelect.value = currentVal;
     }
 
     function populateSchools(dataSubset) {
-        const currentSelectedSchool = schoolSelect.value;
-        schoolSelect.innerHTML = '<option value="">-- All Schools --</option>';
-        const schools = [...new Set(dataSubset.map(row => (row[SCHOOL_COL_INDEX] || '').trim()).filter(Boolean))]
-            .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-        schools.forEach(s => {
-            let opt = document.createElement('option');
-            opt.value = s; opt.textContent = s;
-            schoolSelect.appendChild(opt);
-        });
-        if (schools.includes(currentSelectedSchool)) schoolSelect.value = currentSelectedSchool;
+      const currentSelectedSchool = schoolSelect.value;
+      schoolSelect.innerHTML = '<option value="">-- All Schools --</option>';
+      const schools = [...new Set(dataSubset.map(item => (item.data[SCHOOL_COL_INDEX] || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      schools.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        schoolSelect.appendChild(opt);
+      });
+      if (schools.includes(currentSelectedSchool)) schoolSelect.value = currentSelectedSchool;
     }
 
     panchayatSelect.addEventListener('change', function() {
-        const selectedPanchayat = this.value;
-        schoolSelect.value = "";
-        const panchayatFilteredData = selectedPanchayat ? allData.filter(row => (row[PANCHAYAT_COL_INDEX] || '').trim() === selectedPanchayat) : allData;
-        populateSchools(panchayatFilteredData);
-        applyAllFilters();
+      const selectedPanchayat = this.value;
+      schoolSelect.value = "";
+      const panchayatFilteredData = selectedPanchayat
+        ? allData.filter(item => (item.data[PANCHAYAT_COL_INDEX] || '').trim() === selectedPanchayat)
+        : allData;
+      populateSchools(panchayatFilteredData);
+      applyAllFilters();
     });
 
     schoolSelect.addEventListener('change', applyAllFilters);
     searchInput.addEventListener('input', applyAllFilters);
 
     function applyAllFilters() {
-        const selectedPanchayat = panchayatSelect.value;
-        const selectedSchool = schoolSelect.value;
-        const searchTerm = searchInput.value.toLowerCase().trim();
+      const selectedPanchayat = panchayatSelect.value;
+      const selectedSchool = schoolSelect.value;
+      const searchTerm = searchInput.value.toLowerCase().trim();
 
-        const filtered = allData.filter(row => {
-            const matchPanchayat = !selectedPanchayat || (row[PANCHAYAT_COL_INDEX] || '').trim() === selectedPanchayat;
-            const matchSchool = !selectedSchool || (row[SCHOOL_COL_INDEX] || '').trim() === selectedSchool;
-            const matchSearch = !searchTerm || row.some(cell => (cell || '').toString().toLowerCase().includes(searchTerm));
-            return matchPanchayat && matchSchool && matchSearch;
-        });
+      const filtered = allData.filter(item => {
+        const row = item.data;
+        const matchPanchayat = !selectedPanchayat || (row[PANCHAYAT_COL_INDEX] || '').trim() === selectedPanchayat;
+        const matchSchool = !selectedSchool || (row[SCHOOL_COL_INDEX] || '').trim() === selectedSchool;
+        const matchSearch = !searchTerm || row.some(cell => (cell || '').toString().toLowerCase().includes(searchTerm));
+        return matchPanchayat && matchSchool && matchSearch;
+      });
 
-        renderTable(filtered);
+      renderTable(filtered);
     }
 
-    function renderTable(data) {
-        tableBody.innerHTML = '';
-        let males = 0, females = 0;
+    function renderTable(items) {
+      tableBody.innerHTML = '';
+      let males = 0, females = 0;
+      items.forEach(item => {
+        const genderVal = (item.data[GENDER_COL_INDEX] || '').trim().toUpperCase();
+        if (genderVal === 'M' || genderVal === 'MALE') males++;
+        else if (genderVal === 'F' || genderVal === 'FEMALE') females++;
+      });
 
-        data.forEach(row => {
-            const genderVal = (row[GENDER_COL_INDEX] || '').trim().toUpperCase();
-            if (genderVal === 'M' || genderVal === 'MALE') males++;
-            else if (genderVal === 'F' || genderVal === 'FEMALE') females++;
-        });
+      document.getElementById('recordCount').textContent = `Showing Records: ${items.length} (of ${allData.length})`;
+      document.getElementById('maleCount').textContent = `Total Male Teacher: ${males}`;
+      document.getElementById('femaleCount').textContent = `Total Female Teacher: ${females}`;
 
-        document.getElementById('recordCount').textContent = `Showing Records: ${data.length} (of ${allData.length})`;
-        document.getElementById('maleCount').textContent = `Total Male Teacher: ${males}`;
-        document.getElementById('femaleCount').textContent = `Total Female Teacher: ${females}`;
+      if (items.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="${CUSTOM_HEADERS.length + 1}" style="text-align:center; padding:25px;">No matching records found.</td></tr>`;
+        return;
+      }
 
-        if (data.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="${CUSTOM_HEADERS.length + 1}" style="text-align:center; padding:25px;">No matching records found.</td></tr>`;
-            return;
+      const fragment = document.createDocumentFragment();
+      items.forEach(item => {
+        const row = item.data;
+        const bgColors = item.bg || [];
+        const tr = document.createElement('tr');
+
+        const actionTd = document.createElement('td');
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-edit';
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => openEditModal(item);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-delete';
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = () => deleteRow(item);
+
+        actionTd.appendChild(editBtn);
+        actionTd.appendChild(delBtn);
+        tr.appendChild(actionTd);
+
+        for (let i = 0; i < CUSTOM_HEADERS.length; i++) {
+          const td = document.createElement('td');
+          td.textContent = row[i] || '';
+          const cellBg = (bgColors[i] || '').toLowerCase();
+          if (cellBg && cellBg !== '#ffffff' && cellBg !== '#fff' && cellBg !== 'white') {
+            td.style.backgroundColor = cellBg;
+          }
+          tr.appendChild(td);
         }
-
-        const fragment = document.createDocumentFragment();
-        data.forEach(row => {
-            let tr = document.createElement('tr');
-
-            // Action Buttons Cell (Edit & Delete)
-            let actionTd = document.createElement('td');
-            let editBtn = document.createElement('button');
-            editBtn.className = 'btn-edit';
-            editBtn.textContent = 'Edit';
-            editBtn.onclick = () => openEditModal(row);
-
-            let delBtn = document.createElement('button');
-            delBtn.className = 'btn-delete';
-            delBtn.textContent = 'Delete';
-            delBtn.onclick = () => deleteRow(row);
-
-            actionTd.appendChild(editBtn);
-            actionTd.appendChild(delBtn);
-            tr.appendChild(actionTd);
-
-            for (let i = 0; i < CUSTOM_HEADERS.length; i++) {
-                let td = document.createElement('td');
-                td.textContent = row[i] || '';
-                tr.appendChild(td);
-            }
-            fragment.appendChild(tr);
-        });
-        tableBody.appendChild(fragment);
+        fragment.appendChild(tr);
+      });
+      tableBody.appendChild(fragment);
     }
 
-    // Open Edit Form
-    function openEditModal(row) {
-        currentEditingRow = [...row];
-        const grid = document.getElementById('editFormGrid');
-        grid.innerHTML = '';
+    function buildModalFields(rowValues) {
+      const grid = document.getElementById('editFormGrid');
+      grid.innerHTML = '';
+      CUSTOM_HEADERS.forEach((label, index) => {
+        const rawVal = rowValues[index] || '';
+        const div = document.createElement('div');
+        div.className = 'edit-field';
 
-        CUSTOM_HEADERS.forEach((label, index) => {
-            const div = document.createElement('div');
-            div.className = 'edit-field';
-            div.innerHTML = `<label>${label}</label><input type="text" id="edit_col_${index}" value="${(row[index] || '').replace(/"/g, '&quot;')}">`;
-            grid.appendChild(div);
-        });
+        if (DATE_COL_INDICES.has(index)) {
+          const isoVal = toInputDateValue(rawVal);
+          div.innerHTML = `<label>${label}</label><input type="date" id="edit_col_${index}" value="${isoVal}">`;
+        } else {
+          const safeVal = String(rawVal).replace(/"/g, '&quot;');
+          div.innerHTML = `<label>${label}</label><input type="text" id="edit_col_${index}" value="${safeVal}">`;
+        }
+        grid.appendChild(div);
+      });
+    }
 
-        document.getElementById('editModal').style.display = 'flex';
+    function openAddModal() {
+      modalMode = "add";
+      currentEditingItem = null;
+      const nextSlNo = String(allData.length + 1);
+      const blankRow = Array(CUSTOM_HEADERS.length).fill("");
+      blankRow[0] = nextSlNo;
+      document.getElementById('modalTitle').textContent = "Add New Teacher Record";
+      document.getElementById('saveBtn').textContent = "Add Teacher";
+      buildModalFields(blankRow);
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function openEditModal(item) {
+      modalMode = "edit";
+      currentEditingItem = { data: [...item.data], bg: [...(item.bg || [])] };
+      document.getElementById('modalTitle').textContent = "Edit Teacher Record";
+      document.getElementById('saveBtn').textContent = "Save Changes";
+      buildModalFields(item.data);
+      document.getElementById('editModal').style.display = 'flex';
     }
 
     function closeEditModal() {
-        document.getElementById('editModal').style.display = 'none';
+      document.getElementById('editModal').style.display = 'none';
     }
 
-    // Save Edited Data to Google Sheet
-    function saveEditedRow() {
-        if (APPS_SCRIPT_URL === "YOUR_APPS_SCRIPT_WEB_APP_URL") {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Configuration Required',
-                text: 'Please paste your APPS_SCRIPT_URL first!'
-            });
-            return;
-        }
+    function saveFormData() {
+      const rowData = [];
+      for (let i = 0; i < CUSTOM_HEADERS.length; i++) {
+        const rawInput = document.getElementById(`edit_col_${i}`).value.trim();
+        rowData.push(DATE_COL_INDICES.has(i) ? fromInputDateValue(rawInput) : rawInput);
+      }
 
-        const updatedRow = [];
-        for (let i = 0; i < CUSTOM_HEADERS.length; i++) {
-            updatedRow.push(document.getElementById(`edit_col_${i}`).value.trim());
-        }
+      if (!rowData[2]) {
+        Swal.fire({ icon: 'warning', title: 'Missing Name', text: 'Please enter Employee Name.' });
+        return;
+      }
 
-        const saveBtn = document.getElementById('saveBtn');
-        saveBtn.textContent = "Saving...";
-        saveBtn.disabled = true;
+      const saveBtn = document.getElementById('saveBtn');
+      const prevBtnText = saveBtn.textContent;
+      saveBtn.textContent = "Saving...";
+      saveBtn.disabled = true;
 
+      if (modalMode === "add") {
         Swal.fire({
-            title: 'Updating Record...',
-            text: 'Please wait while changes are saved to Google Sheet.',
-            allowOutsideClick: false,
-            didOpen: () => {
-                Swal.showLoading();
-            }
+          title: 'Adding Teacher...',
+          text: 'Please wait while the new record is saved to Teachers Directory.',
+          allowOutsideClick: false,
+          didOpen: () => { Swal.showLoading(); }
         });
 
         fetch(APPS_SCRIPT_URL, {
-            method: "POST",
-            body: JSON.stringify({
-                action: "edit",
-                slNo: currentEditingRow[0],
-                oldName: currentEditingRow[2],
-                rowData: updatedRow
-            })
+          method: "POST",
+          body: JSON.stringify({ action: "add", rowData: rowData })
         })
-        .then(res => res.json())
-        .then(data => {
-            saveBtn.textContent = "Save Changes";
+          .then(res => res.json())
+          .then(data => {
+            saveBtn.textContent = prevBtnText;
             saveBtn.disabled = false;
             if (data.status === "success") {
-                closeEditModal();
-                // Update locally immediately
-                const idx = allData.indexOf(currentEditingRow);
-                if (idx !== -1) allData[idx] = updatedRow;
-                else {
-                    const matchIdx = allData.findIndex(r => r[0] === currentEditingRow[0] && r[2] === currentEditingRow[2]);
-                    if (matchIdx !== -1) allData[matchIdx] = updatedRow;
-                }
-                applyAllFilters();
-
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Updated!',
-                    text: 'Teacher record has been updated successfully.',
-                    confirmButtonColor: '#16a34a'
-                });
+              closeEditModal();
+              allData.push({ data: rowData, bg: Array(CUSTOM_HEADERS.length).fill("#ffffff") });
+              allData.sort((a, b) => (a.data[PANCHAYAT_COL_INDEX] || '').trim().localeCompare((b.data[PANCHAYAT_COL_INDEX] || '').trim(), undefined, { sensitivity: 'base' }));
+              populatePanchayats();
+              populateSchools(allData);
+              applyAllFilters();
+              syncLocalCache();
+              Swal.fire({ icon: 'success', title: 'Added!', text: 'New teacher record added successfully.', confirmButtonColor: '#16a34a' });
             } else {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Update Failed',
-                    text: data.message || 'Unable to update the record.'
-                });
+              Swal.fire({ icon: 'error', title: 'Add Failed', text: data.message || 'Unable to add record.' });
             }
+          })
+          .catch(() => {
+            saveBtn.textContent = prevBtnText;
+            saveBtn.disabled = false;
+            Swal.fire({ icon: 'error', title: 'Network Error', text: 'A network error occurred while adding the record.' });
+          });
+        return;
+      }
+
+      // Edit mode
+      Swal.fire({
+        title: 'Updating Record...',
+        text: 'Please wait while changes are saved to Google Sheet.',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+      });
+
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "edit",
+          slNo: currentEditingItem.data[0],
+          oldName: currentEditingItem.data[2],
+          rowData: rowData
+        })
+      })
+        .then(res => res.json())
+        .then(data => {
+          saveBtn.textContent = prevBtnText;
+          saveBtn.disabled = false;
+          if (data.status === "success") {
+            closeEditModal();
+            const matchIdx = allData.findIndex(r => r.data[0] === currentEditingItem.data[0] && r.data[2] === currentEditingItem.data[2]);
+            if (matchIdx !== -1) {
+              allData[matchIdx].data = rowData;
+            }
+            populatePanchayats();
+            populateSchools(allData);
+            applyAllFilters();
+            syncLocalCache();
+            Swal.fire({ icon: 'success', title: 'Updated!', text: 'Teacher record has been updated successfully.', confirmButtonColor: '#16a34a' });
+          } else {
+            Swal.fire({ icon: 'error', title: 'Update Failed', text: data.message || 'Unable to update the record.' });
+          }
         })
         .catch(() => {
-            saveBtn.textContent = "Save Changes";
-            saveBtn.disabled = false;
-            Swal.fire({
-                icon: 'error',
-                title: 'Network Error',
-                text: 'A network error occurred while saving the changes.'
-            });
+          saveBtn.textContent = prevBtnText;
+          saveBtn.disabled = false;
+          Swal.fire({ icon: 'error', title: 'Network Error', text: 'A network error occurred while saving the changes.' });
         });
     }
 
-    // Delete Row from Google Sheet
-    function deleteRow(row) {
-        if (APPS_SCRIPT_URL === "YOUR_APPS_SCRIPT_WEB_APP_URL") {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Configuration Required',
-                text: 'Please paste your APPS_SCRIPT_URL first!'
+    function deleteRow(item) {
+      const row = item.data;
+      Swal.fire({
+        title: 'Are you sure?',
+        text: `Do you really want to delete "${row[2]}" (Sl.No: ${row[0]})? This action cannot be undone.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Yes, Delete it!',
+        cancelButtonText: 'Cancel'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            title: 'Deleting Record...',
+            text: 'Please wait while the record is being removed.',
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+          });
+
+          fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "delete", slNo: row[0], oldName: row[2] })
+          })
+            .then(res => res.json())
+            .then(data => {
+              if (data.status === "success") {
+                allData = allData.filter(r => !(r.data[0] === row[0] && r.data[2] === row[2]));
+                populatePanchayats();
+                populateSchools(allData);
+                applyAllFilters();
+                syncLocalCache();
+                Swal.fire({ icon: 'success', title: 'Deleted!', text: 'The teacher record has been deleted successfully.', confirmButtonColor: '#16a34a' });
+              } else {
+                Swal.fire({ icon: 'error', title: 'Delete Failed', text: data.message || 'Unable to delete the record.' });
+              }
+            })
+            .catch(() => {
+              Swal.fire({ icon: 'error', title: 'Network Error', text: 'A network error occurred while deleting the record.' });
             });
-            return;
         }
-
-        Swal.fire({
-            title: 'Are you sure?',
-            text: `Do you really want to delete "${row[2]}" (Sl.No: ${row[0]})? This action cannot be undone.`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#dc2626',
-            cancelButtonColor: '#64748b',
-            confirmButtonText: 'Yes, Delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                Swal.fire({
-                    title: 'Deleting Record...',
-                    text: 'Please wait while the record is being removed.',
-                    allowOutsideClick: false,
-                    didOpen: () => {
-                        Swal.showLoading();
-                    }
-                });
-
-                fetch(APPS_SCRIPT_URL, {
-                    method: "POST",
-                    body: JSON.stringify({
-                        action: "delete",
-                        slNo: row[0],
-                        oldName: row[2]
-                    })
-                })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.status === "success") {
-                        allData = allData.filter(r => !(r[0] === row[0] && r[2] === row[2]));
-                        applyAllFilters();
-
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Deleted!',
-                            text: 'The teacher record has been deleted successfully.',
-                            confirmButtonColor: '#16a34a'
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Delete Failed',
-                            text: data.message || 'Unable to delete the record.'
-                        });
-                    }
-                })
-                .catch(() => {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Network Error',
-                        text: 'A network error occurred while deleting the record.'
-                    });
-                });
-            }
-        });
+      });
     }
 
     function resetFilters() {
-        panchayatSelect.value = "";
-        schoolSelect.value = "";
-        searchInput.value = "";
-        populateSchools(allData);
-        renderTable(allData);
+      panchayatSelect.value = "";
+      schoolSelect.value = "";
+      searchInput.value = "";
+      populateSchools(allData);
+      renderTable(allData);
     }
-</script>
-
+  </script>
 </body>
 </html>
