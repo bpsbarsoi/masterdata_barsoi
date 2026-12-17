@@ -1,275 +1,143 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Block Development Office, Barsoi - Teacher Data Portal</title>
-    <!-- PapaParse for accurate CSV parsing -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { margin: 0; padding: 15px; background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); color: #2c3e50; min-height: 100vh; }
-        
-        .container { max-width: 100%; margin: auto; background: #ffffff; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.12); overflow: hidden; }
-        
-        /* Top Attractive Header Banner with Right Login Button */
-        .header-banner {
-            background: linear-gradient(90deg, #1e3c72 0%, #2a5298 50%, #00b4db 100%);
-            color: #ffffff;
-            padding: 22px 20px;
-            text-align: center;
-            border-bottom: 4px solid #ff9800;
-            position: relative;
-        }
-        .header-banner h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; text-shadow: 1px 1px 3px rgba(0,0,0,0.3); }
-        .header-banner p { margin: 5px 0 0; font-size: 14px; color: #e0f7fa; font-weight: 400; }
-
-        .btn-login-top {
-            position: absolute;
-            right: 20px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: #ff9800;
-            color: #fff;
-            border: 2px solid #fff;
-            padding: 8px 18px;
-            border-radius: 25px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            transition: all 0.2s ease;
-        }
-        .btn-login-top:hover { background: #e68900; transform: translateY(-52%); }
-
-        @media (max-width: 650px) {
-            .btn-login-top { position: static; transform: none; margin-top: 12px; display: inline-block; }
-        }
-
-        .content-body { padding: 20px; }
-
-        /* Filter Section */
-        .filter-bar { 
-            display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 18px; 
-            background: linear-gradient(to right, #f8f9fa, #eef2f7); 
-            padding: 16px; border-radius: 10px; border: 1px solid #d1d9e6;
-            align-items: flex-end; 
-        }
-        .filter-group { flex: 1; min-width: 220px; }
-        .filter-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px; color: #1e3c72; }
-        select, input { 
-            width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 6px; 
-            font-size: 13px; background: #fff; color: #333; transition: all 0.3s ease;
-        }
-        select:focus, input:focus { outline: none; border-color: #2a5298; box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.15); }
-        
-        .btn-reset { 
-            padding: 10px 22px; background: linear-gradient(45deg, #ff416c, #ff4b2b); 
-            color: #fff; border: none; border-radius: 6px; cursor: pointer; 
-            font-weight: 600; font-size: 13px; transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 3px 8px rgba(255, 75, 43, 0.3);
-        }
-        .btn-reset:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(255, 75, 43, 0.4); }
-
-        /* Stats Bar */
-        .status-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
-        .badge-count { 
-            background: #e3f2fd; color: #1565c0; padding: 6px 14px; border-radius: 20px; 
-            font-size: 13px; font-weight: 600; border: 1px solid #90caf9;
-        }
-        .badge-male { 
-            background: #e8f5e9; color: #2e7d32; padding: 6px 14px; border-radius: 20px; 
-            font-size: 13px; font-weight: 600; border: 1px solid #a5d6a7;
-        }
-        .badge-female { 
-            background: #fce4ec; color: #c2185b; padding: 6px 14px; border-radius: 20px; 
-            font-size: 13px; font-weight: 600; border: 1px solid #f48fb1;
-        }
-        #loader { text-align: center; padding: 40px; font-size: 16px; color: #1e3c72; font-weight: 600; }
-
-        /* Attractive Table Section */
-        .table-wrapper { overflow-x: auto; max-height: 68vh; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-        table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; white-space: nowrap; }
-        
-        thead { position: sticky; top: 0; z-index: 2; }
-        thead th { 
-            background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%); 
-            color: #ffffff; padding: 12px 14px; font-weight: 600; 
-            border-right: 1px solid rgba(255,255,255,0.15); letter-spacing: 0.3px;
-        }
-        
-        td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; color: #334155; }
-        
-        /* Highlight important columns subtly */
-        td:nth-child(1) { font-weight: 600; color: #1e3c72; text-align: center; } /* Sl.No */
-        td:nth-child(2) { font-weight: 600; color: #0d9488; } /* Panchayat */
-        td:nth-child(3) { font-weight: 600; color: #0f172a; } /* Employee Name */
-        
-        tbody tr:nth-child(even) { background-color: #f8fafc; }
-        tbody tr:hover { background-color: #e0f2fe; transition: background-color 0.15s ease; }
-
-        /* Custom Scrollbar */
-        .table-wrapper::-webkit-scrollbar { width: 8px; height: 8px; }
-        .table-wrapper::-webkit-scrollbar-track { background: #f1f5f9; }
-        .table-wrapper::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
-        .table-wrapper::-webkit-scrollbar-thumb:hover { background: #64748b; }
-
-        /* Exact Footer Styling */
-        .custom-footer {
-            background-color: #161b7f;
-            color: #ffffff;
-            text-align: center;
-            padding: 22px 15px;
-            line-height: 1.6;
-        }
-        .custom-footer .footer-title {
-            font-size: 15px;
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-        .custom-footer .highlight-name {
-            color: #ffc107;
-            font-weight: 700;
-        }
-        .custom-footer .footer-details {
-            font-size: 13.5px;
-            color: #e8eaf6;
-            max-width: 850px;
-            margin: 0 auto;
-        }
-
-        /* Login Modal */
-        .modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.6); z-index: 999; justify-content: center; align-items: center;
-        }
-        .login-box {
-            background: #fff; padding: 28px; border-radius: 12px; width: 90%; max-width: 380px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; position: relative;
-        }
-        .login-box h2 { margin: 0 0 18px; color: #1e3c72; font-size: 20px; }
-        .login-box input { margin-bottom: 14px; }
-        .btn-submit-login {
-            width: 100%; padding: 11px; background: linear-gradient(90deg, #1e3c72, #2a5298);
-            color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px;
-        }
-        .close-modal {
-            position: absolute; top: 12px; right: 16px; font-size: 22px; cursor: pointer; color: #888; font-weight: bold;
-        }
-        .error-msg { color: #dc2626; font-size: 12.5px; margin-bottom: 10px; display: none; font-weight: 500; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Block Development Office, Barsoi - Teacher Data Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+    body { margin: 0; padding: 15px; background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); color: #2c3e50; min-height: 100vh; }
+    .container { max-width: 100%; margin: auto; background: #ffffff; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.12); overflow: hidden; }
+    .header-banner { background: linear-gradient(90deg, #1e3c72 0%, #2a5298 50%, #00b4db 100%); color: #ffffff; padding: 22px 20px; text-align: center; border-bottom: 4px solid #ff9800; position: relative; }
+    .header-banner h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; text-shadow: 1px 1px 3px rgba(0,0,0,0.3); }
+    .header-banner p { margin: 5px 0 0; font-size: 14px; color: #e0f7fa; font-weight: 400; }
+    .btn-login-top { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: #ff9800; color: #fff; border: 2px solid #fff; padding: 8px 18px; border-radius: 25px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: all 0.2s ease; }
+    .btn-login-top:hover { background: #e68900; transform: translateY(-52%); }
+    @media (max-width: 650px) { .btn-login-top { position: static; transform: none; margin-top: 12px; display: inline-block; } }
+    .content-body { padding: 20px; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 18px; background: linear-gradient(to right, #f8f9fa, #eef2f7); padding: 16px; border-radius: 10px; border: 1px solid #d1d9e6; align-items: flex-end; }
+    .filter-group { flex: 1; min-width: 220px; }
+    .filter-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px; color: #1e3c72; }
+    select, input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13px; background: #fff; color: #333; transition: all 0.3s ease; }
+    select:focus, input:focus { outline: none; border-color: #2a5298; box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.15); }
+    .btn-reset { padding: 10px 22px; background: linear-gradient(45deg, #ff416c, #ff4b2b); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 3px 8px rgba(255, 75, 43, 0.3); }
+    .btn-reset:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(255, 75, 43, 0.4); }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    .badge-count { background: #e3f2fd; color: #1565c0; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #90caf9; }
+    .badge-male { background: #e8f5e9; color: #2e7d32; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #a5d6a7; }
+    .badge-female { background: #fce4ec; color: #c2185b; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid #f48fb1; }
+    #loader { text-align: center; padding: 40px; font-size: 16px; color: #1e3c72; font-weight: 600; }
+    .table-wrapper { overflow-x: auto; max-height: 68vh; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; white-space: nowrap; }
+    thead { position: sticky; top: 0; z-index: 2; }
+    thead th { background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%); color: #ffffff; padding: 12px 14px; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.15); letter-spacing: 0.3px; }
+    td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; color: #334155; }
+    td:nth-child(1) { font-weight: 600; color: #1e3c72; text-align: center; }
+    td:nth-child(2) { font-weight: 600; color: #0d9488; }
+    td:nth-child(3) { font-weight: 600; color: #0f172a; }
+    tbody tr:nth-child(even) { background-color: #f8fafc; }
+    tbody tr:hover { background-color: #e0f2fe; transition: background-color 0.15s ease; }
+    .table-wrapper::-webkit-scrollbar { width: 8px; height: 8px; }
+    .table-wrapper::-webkit-scrollbar-track { background: #f1f5f9; }
+    .table-wrapper::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    .table-wrapper::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    .custom-footer { background-color: #161b7f; color: #ffffff; text-align: center; padding: 22px 15px; line-height: 1.6; }
+    .custom-footer .footer-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .custom-footer .highlight-name { color: #ffc107; font-weight: 700; }
+    .custom-footer .footer-details { font-size: 13.5px; color: #e8eaf6; max-width: 850px; margin: 0 auto; }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 999; justify-content: center; align-items: center; }
+    .login-box { background: #fff; padding: 28px; border-radius: 12px; width: 90%; max-width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; position: relative; }
+    .login-box h2 { margin: 0 0 18px; color: #1e3c72; font-size: 20px; }
+    .login-box input { margin-bottom: 14px; }
+    .btn-submit-login { width: 100%; padding: 11px; background: linear-gradient(90deg, #1e3c72, #2a5298); color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .close-modal { position: absolute; top: 12px; right: 16px; font-size: 22px; cursor: pointer; color: #888; font-weight: bold; }
+    .error-msg { color: #dc2626; font-size: 12.5px; margin-bottom: 10px; display: none; font-weight: 500; }
+  </style>
 </head>
 <body>
-
-<div class="container">
-    <!-- Attractive Top Header -->
+  <div class="container">
     <div class="header-banner">
-        <h1>Block Development Office, Barsoi</h1>
-        <p>School & Teacher Data Management Directory</p>
-        <button class="btn-login-top" onclick="openLoginModal()">Log In</button>
+      <h1>Block Development Office, Barsoi</h1>
+      <p>School & Teacher Data Management Directory</p>
+      <button class="btn-login-top" onclick="openLoginModal()">Log In</button>
     </div>
 
     <div class="content-body">
-        <!-- Filters -->
-        <div class="filter-bar">
-            <div class="filter-group">
-                <label for="panchayatFilter">1. Search by Panchayat:</label>
-                <select id="panchayatFilter">
-                    <option value="">-- All Panchayats --</option>
-                </select>
-            </div>
-
-            <div class="filter-group">
-                <label for="schoolFilter">2. Search by School:</label>
-                <select id="schoolFilter">
-                    <option value="">-- All Schools --</option>
-                </select>
-            </div>
-
-            <div class="filter-group">
-                <label for="searchBox">Quick Search (Name, Mobile, IFSC...):</label>
-                <input type="text" id="searchBox" placeholder="Type here to search...">
-            </div>
-
-            <div>
-                <button class="btn-reset" onclick="resetFilters()">Reset Filters</button>
-            </div>
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label for="panchayatFilter">1. Search by Panchayat:</label>
+          <select id="panchayatFilter">
+            <option value="">-- All Panchayats --</option>
+          </select>
         </div>
-
-        <div class="status-bar">
-            <span class="badge-count" id="recordCount">Showing Records: 0</span>
-            <span class="badge-male" id="maleCount">Total Male Teacher: 0</span>
-            <span class="badge-female" id="femaleCount">Total Female Teacher: 0</span>
+        <div class="filter-group">
+          <label for="schoolFilter">2. Search by School:</label>
+          <select id="schoolFilter">
+            <option value="">-- All Schools --</option>
+          </select>
         </div>
-
-        <div id="loader">Loading data from Teachers' Directory, please wait...</div>
-
-        <!-- Data Table -->
-        <div class="table-wrapper" id="tableContainer" style="display:none;">
-            <table id="dataTable">
-                <thead id="tableHead"></thead>
-                <tbody id="tableBody"></tbody>
-            </table>
+        <div class="filter-group">
+          <label for="searchBox">Quick Search (Name, Mobile, IFSC...):</label>
+          <input type="text" id="searchBox" placeholder="Type here to search...">
         </div>
+        <div>
+          <button class="btn-reset" onclick="resetFilters()">Reset Filters</button>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span class="badge-count" id="recordCount">Showing Records: 0</span>
+        <span class="badge-male" id="maleCount">Total Male Teacher: 0</span>
+        <span class="badge-female" id="femaleCount">Total Female Teacher: 0</span>
+      </div>
+
+      <div id="loader">Loading data from Teachers' Directory, please wait...</div>
+
+      <div class="table-wrapper" id="tableContainer" style="display:none;">
+        <table id="dataTable">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
     </div>
 
-    <!-- Exact Footer -->
     <footer class="custom-footer">
-        <div class="footer-title">
-            Created &amp; Developed by <span class="highlight-name">Riyaz Ahmad</span> (PGT Zoology)
-        </div>
-        <div class="footer-details">
-            MSc.(Purnea), BEd.(CTE, Asansol), IGC (WEI, Kolkata), UCC (Jamia Millia Islamia, New Delhi), Aviation (Frankfinn Institute, Kolkata), ADCA (Allahabad), Web Design/Java/HTML/CSS (New Delhi)
-        </div>
+      <div class="footer-title">
+        Created &amp; Designed by <span class="highlight-name">Riyaz Ahmad</span> (PGT Zoology)
+      </div>
+      <div class="footer-details">
+        MSc.(Purnea), BEd.(CTE, Asansol), IGC (WEI, Kolkata), UCC (Jamia Millia Islamia, New Delhi), Aviation (Frankfinn Institute, Kolkata), ADCA (Allahabad), Web Design/Java/HTML/CSS (New Delhi)
+      </div>
     </footer>
-</div>
+  </div>
 
-<!-- Login Modal -->
-<div class="modal-overlay" id="loginModal">
+  <div class="modal-overlay" id="loginModal">
     <div class="login-box">
-        <span class="close-modal" onclick="closeLoginModal()">&times;</span>
-        <h2>Admin Log In</h2>
-        <div class="error-msg" id="loginError">Invalid User ID or Password!</div>
-        <input type="text" id="userId" placeholder="User ID">
-        <input type="password" id="userPass" placeholder="Password">
-        <button class="btn-submit-login" onclick="handleLogin()">Log In</button>
+      <span class="close-modal" onclick="closeLoginModal()">&times;</span>
+      <h2>Admin Log In</h2>
+      <div class="error-msg" id="loginError">Invalid User ID or Password!</div>
+      <input type="text" id="userId" placeholder="User ID">
+      <input type="password" id="userPass" placeholder="Password">
+      <button class="btn-submit-login" onclick="handleLogin()">Log In</button>
     </div>
-</div>
+  </div>
 
-<script>
-    // APNA GOOGLE SHEET PUBLISHED CSV LINK
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ25GxXC8erZLIZPmGdezXclbwMb2PhwgJ_ZNtCBjNtBgtcnJQwiu96aAWd-BlSa4yt2YR5OUoMKZFY/pub?gid=1429431540&single=true&output=csv";
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzsjNtZVhx2ZXZ9aO6-7gBmHGbs4EYyatcsiIkDyOy-Ij5486KORhoBI4KRld-ri3Q58g/exec";
+    const LOCAL_CACHE_KEY = "barsoi_portal_rows_cache_v1";
 
-    // Fixed Headings (Column A to R)
     const CUSTOM_HEADERS = [
-        "Sl.No",
-        "Panchayat",
-        "Employee Name",
-        "Type of Teacher",
-        "Name of School",
-        "Bank Name",
-        "IFSC Code",
-        "Account No",
-        "Gender",
-        "Date of Birth",
-        "Aadhaar No",
-        "Mobile No",
-        "Whatsapp No",
-        "Email id",
-        "Bank Name",
-        "IFSC Code",
-        "Account No",
-        "Remarks"
+      "Sl.No", "Panchayat", "Employee Name", "Type of Teacher", "Name of School",
+      "Bank Name", "IFSC Code", "Account No", "Gender", "Date of Birth",
+      "Aadhaar No", "Mobile No", "Whatsapp No", "Email id", "Appointed Class",
+      "Joining Date", "Others", "Remarks"
     ];
 
     let allData = [];
-
-    // Column Index (0-based): B=1 (Panchayat), E=4 (Name of School), I=8 (Gender)
-    const PANCHAYAT_COL_INDEX = 1; 
-    const SCHOOL_COL_INDEX = 4;    
-    const GENDER_COL_INDEX = 8;    
-    const MAX_COL_INDEX = 18;      
+    const PANCHAYAT_COL_INDEX = 1;
+    const SCHOOL_COL_INDEX = 4;
+    const GENDER_COL_INDEX = 8;
 
     const panchayatSelect = document.getElementById('panchayatFilter');
     const schoolSelect = document.getElementById('schoolFilter');
@@ -280,181 +148,201 @@
     const maleCount = document.getElementById('maleCount');
     const femaleCount = document.getElementById('femaleCount');
 
-    // Login Functions
     function openLoginModal() {
-        document.getElementById('loginModal').style.display = 'flex';
-        document.getElementById('loginError').style.display = 'none';
+      document.getElementById('loginModal').style.display = 'flex';
+      document.getElementById('loginError').style.display = 'none';
     }
+
     function closeLoginModal() {
-        document.getElementById('loginModal').style.display = 'none';
+      document.getElementById('loginModal').style.display = 'none';
     }
+
     function handleLogin() {
-        const uid = document.getElementById('userId').value.trim();
-        const pass = document.getElementById('userPass').value.trim();
-        if (uid === "Barsoi" && pass === "Barsoi@123") {
-            sessionStorage.setItem("barsoiAdminAuth", "true");
-            window.location.href = "admin.html";
-        } else {
-            document.getElementById('loginError').style.display = 'block';
-        }
+      const uid = document.getElementById('userId').value.trim();
+      const pass = document.getElementById('userPass').value.trim();
+      if (uid === "Barsoi" && pass === "Barsoi@123") {
+        sessionStorage.setItem("barsoiAdminAuth", "true");
+        window.location.href = "admin.html";
+      } else {
+        document.getElementById('loginError').style.display = 'block';
+      }
+    }
+
+    function processRows(rawRows) {
+      return rawRows
+        .filter(item => {
+          const row = item.data || [];
+          const col0 = (row[0] || '').trim().toLowerCase();
+          const col1 = (row[1] || '').trim().toLowerCase();
+          return col0 !== '' && !col0.includes('block development') && col0 !== 'sl.no' && col0 !== 'sl no' && col1 !== 'panchayat';
+        })
+        .sort((a, b) => {
+          const pA = (a.data[PANCHAYAT_COL_INDEX] || '').trim();
+          const pB = (b.data[PANCHAYAT_COL_INDEX] || '').trim();
+          return pA.localeCompare(pB, undefined, { sensitivity: 'base' });
+        });
+    }
+
+    function applyDataset(rawRows) {
+      allData = processRows(rawRows);
+      populatePanchayats();
+      populateSchools(allData);
+      applyAllFilters();
+      document.getElementById('loader').style.display = 'none';
+      document.getElementById('tableContainer').style.display = 'block';
     }
 
     window.onload = function() {
-        renderTableHeader();
+      renderTableHeader();
 
-        Papa.parse(CSV_URL, {
-            download: true,
-            skipEmptyLines: true,
-            complete: function(results) {
-                const rows = results.data;
-                if (rows.length > 0) {
-                    allData = rows
-                        .map(row => row.slice(0, MAX_COL_INDEX))
-                        .filter(row => {
-                            const col0 = (row[0] || '').trim().toLowerCase();
-                            const col1 = (row[1] || '').trim().toLowerCase();
-                            return col0 !== '' && 
-                                   !col0.includes('block development') && 
-                                   col0 !== 'sl.no' && 
-                                   col0 !== 'sl no' && 
-                                   col1 !== 'panchayat';
-                        })
-                        .sort((a, b) => {
-                            const pA = (a[PANCHAYAT_COL_INDEX] || '').trim();
-                            const pB = (b[PANCHAYAT_COL_INDEX] || '').trim();
-                            return pA.localeCompare(pB, undefined, { sensitivity: 'base' });
-                        });
-                    
-                    populatePanchayats();
-                    populateSchools(allData);
-                    renderTable(allData);
+      // Instant paint from sessionStorage if available
+      try {
+        const cached = sessionStorage.getItem(LOCAL_CACHE_KEY);
+        if (cached) {
+          const parsedRows = JSON.parse(cached);
+          if (Array.isArray(parsedRows) && parsedRows.length > 0) {
+            applyDataset(parsedRows);
+          }
+        }
+      } catch (e) {}
 
-                    document.getElementById('loader').style.display = 'none';
-                    document.getElementById('tableContainer').style.display = 'block';
-                }
-            },
-            error: function() {
-                document.getElementById('loader').innerText = "Error loading data. Check if the Google Sheet is published as CSV.";
-                document.getElementById('loader').style.color = "#dc2626";
-            }
+      fetch(APPS_SCRIPT_URL)
+        .then(res => res.json())
+        .then(result => {
+          if (result.status === "success" && Array.isArray(result.rows)) {
+            try {
+              sessionStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(result.rows));
+            } catch (e) {}
+            applyDataset(result.rows);
+          } else if (allData.length === 0) {
+            document.getElementById('loader').innerText = "No records found or invalid response.";
+          }
+        })
+        .catch(() => {
+          if (allData.length === 0) {
+            document.getElementById('loader').innerText = "Error loading data. Please check Apps Script deployment.";
+            document.getElementById('loader').style.color = "#dc2626";
+          }
         });
     };
 
     function renderTableHeader() {
-        let tr = document.createElement('tr');
-        CUSTOM_HEADERS.forEach(headerText => {
-            let th = document.createElement('th');
-            th.textContent = headerText;
-            tr.appendChild(th);
-        });
-        tableHead.appendChild(tr);
+      const tr = document.createElement('tr');
+      CUSTOM_HEADERS.forEach(headerText => {
+        const th = document.createElement('th');
+        th.textContent = headerText;
+        tr.appendChild(th);
+      });
+      tableHead.appendChild(tr);
     }
 
     function populatePanchayats() {
-        const panchayats = [...new Set(allData.map(row => (row[PANCHAYAT_COL_INDEX] || '').trim()).filter(Boolean))]
-            .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-        panchayats.forEach(p => {
-            let opt = document.createElement('option');
-            opt.value = p;
-            opt.textContent = p;
-            panchayatSelect.appendChild(opt);
-        });
+      const currentVal = panchayatSelect.value;
+      panchayatSelect.innerHTML = '<option value="">-- All Panchayats --</option>';
+      const panchayats = [...new Set(allData.map(item => (item.data[PANCHAYAT_COL_INDEX] || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      panchayats.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        panchayatSelect.appendChild(opt);
+      });
+      if (panchayats.includes(currentVal)) panchayatSelect.value = currentVal;
     }
 
     function populateSchools(dataSubset) {
-        const currentSelectedSchool = schoolSelect.value;
-        schoolSelect.innerHTML = '<option value="">-- All Schools --</option>';
-        
-        const schools = [...new Set(dataSubset.map(row => (row[SCHOOL_COL_INDEX] || '').trim()).filter(Boolean))]
-            .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-        schools.forEach(s => {
-            let opt = document.createElement('option');
-            opt.value = s;
-            opt.textContent = s;
-            schoolSelect.appendChild(opt);
-        });
-
-        if (schools.includes(currentSelectedSchool)) {
-            schoolSelect.value = currentSelectedSchool;
-        }
+      const currentSelectedSchool = schoolSelect.value;
+      schoolSelect.innerHTML = '<option value="">-- All Schools --</option>';
+      const schools = [...new Set(dataSubset.map(item => (item.data[SCHOOL_COL_INDEX] || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      schools.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        schoolSelect.appendChild(opt);
+      });
+      if (schools.includes(currentSelectedSchool)) {
+        schoolSelect.value = currentSelectedSchool;
+      }
     }
 
     panchayatSelect.addEventListener('change', function() {
-        const selectedPanchayat = this.value;
-        schoolSelect.value = ""; 
-
-        const panchayatFilteredData = selectedPanchayat 
-            ? allData.filter(row => (row[PANCHAYAT_COL_INDEX] || '').trim() === selectedPanchayat)
-            : allData;
-
-        populateSchools(panchayatFilteredData);
-        applyAllFilters();
+      const selectedPanchayat = this.value;
+      schoolSelect.value = "";
+      const panchayatFilteredData = selectedPanchayat
+        ? allData.filter(item => (item.data[PANCHAYAT_COL_INDEX] || '').trim() === selectedPanchayat)
+        : allData;
+      populateSchools(panchayatFilteredData);
+      applyAllFilters();
     });
 
     schoolSelect.addEventListener('change', applyAllFilters);
     searchInput.addEventListener('input', applyAllFilters);
 
     function applyAllFilters() {
-        const selectedPanchayat = panchayatSelect.value;
-        const selectedSchool = schoolSelect.value;
-        const searchTerm = searchInput.value.toLowerCase().trim();
+      const selectedPanchayat = panchayatSelect.value;
+      const selectedSchool = schoolSelect.value;
+      const searchTerm = searchInput.value.toLowerCase().trim();
 
-        const filtered = allData.filter(row => {
-            const matchPanchayat = !selectedPanchayat || (row[PANCHAYAT_COL_INDEX] || '').trim() === selectedPanchayat;
-            const matchSchool = !selectedSchool || (row[SCHOOL_COL_INDEX] || '').trim() === selectedSchool;
-            const matchSearch = !searchTerm || row.some(cell => (cell || '').toString().toLowerCase().includes(searchTerm));
+      const filtered = allData.filter(item => {
+        const row = item.data;
+        const matchPanchayat = !selectedPanchayat || (row[PANCHAYAT_COL_INDEX] || '').trim() === selectedPanchayat;
+        const matchSchool = !selectedSchool || (row[SCHOOL_COL_INDEX] || '').trim() === selectedSchool;
+        const matchSearch = !searchTerm || row.some(cell => (cell || '').toString().toLowerCase().includes(searchTerm));
+        return matchPanchayat && matchSchool && matchSearch;
+      });
 
-            return matchPanchayat && matchSchool && matchSearch;
-        });
-
-        renderTable(filtered);
+      renderTable(filtered);
     }
 
-    function renderTable(data) {
-        tableBody.innerHTML = '';
-        
-        let males = 0;
-        let females = 0;
+    function renderTable(items) {
+      tableBody.innerHTML = '';
+      let males = 0;
+      let females = 0;
 
-        data.forEach(row => {
-            const genderVal = (row[GENDER_COL_INDEX] || '').trim().toUpperCase();
-            if (genderVal === 'M' || genderVal === 'MALE') {
-                males++;
-            } else if (genderVal === 'F' || genderVal === 'FEMALE') {
-                females++;
-            }
-        });
+      items.forEach(item => {
+        const genderVal = (item.data[GENDER_COL_INDEX] || '').trim().toUpperCase();
+        if (genderVal === 'M' || genderVal === 'MALE') males++;
+        else if (genderVal === 'F' || genderVal === 'FEMALE') females++;
+      });
 
-        recordCount.textContent = `Showing Records: ${data.length} (of ${allData.length})`;
-        maleCount.textContent = `Total Male Teacher: ${males}`;
-        femaleCount.textContent = `Total Female Teacher: ${females}`;
+      recordCount.textContent = `Showing Records: ${items.length} (of ${allData.length})`;
+      maleCount.textContent = `Total Male Teacher: ${males}`;
+      femaleCount.textContent = `Total Female Teacher: ${females}`;
 
-        if (data.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="${CUSTOM_HEADERS.length}" style="text-align:center; padding:25px; color:#64748b; font-weight:500;">No matching records found.</td></tr>`;
-            return;
+      if (items.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="${CUSTOM_HEADERS.length}" style="text-align:center; padding:25px; color:#64748b; font-weight:500;">No matching records found.</td></tr>`;
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      items.forEach(item => {
+        const row = item.data;
+        const bgColors = item.bg || [];
+        const tr = document.createElement('tr');
+
+        for (let i = 0; i < CUSTOM_HEADERS.length; i++) {
+          const td = document.createElement('td');
+          td.textContent = row[i] || '';
+
+          const cellBg = (bgColors[i] || '').toLowerCase();
+          if (cellBg && cellBg !== '#ffffff' && cellBg !== '#fff' && cellBg !== 'white') {
+            td.style.backgroundColor = cellBg;
+          }
+          tr.appendChild(td);
         }
-
-        const fragment = document.createDocumentFragment();
-        data.forEach(row => {
-            let tr = document.createElement('tr');
-            for (let i = 0; i < CUSTOM_HEADERS.length; i++) {
-                let td = document.createElement('td');
-                td.textContent = row[i] || '';
-                tr.appendChild(td);
-            }
-            fragment.appendChild(tr);
-        });
-        tableBody.appendChild(fragment);
+        fragment.appendChild(tr);
+      });
+      tableBody.appendChild(fragment);
     }
 
     function resetFilters() {
-        panchayatSelect.value = "";
-        schoolSelect.value = "";
-        searchInput.value = "";
-        populateSchools(allData);
-        renderTable(allData);
+      panchayatSelect.value = "";
+      schoolSelect.value = "";
+      searchInput.value = "";
+      populateSchools(allData);
+      renderTable(allData);
     }
-</script>
-
+  </script>
 </body>
 </html>
